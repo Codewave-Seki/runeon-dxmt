@@ -132,8 +132,8 @@ The whole tree is LGPL-2.1-or-later since `ec357fd`; code as of `v0.80` remains 
 
 Admission notes:
 
-- `0105`: approved by the maintainer for default use without opt-in. It only changes the host protection of memory DXMT allocates for its own Metal buffers, in processes running with DEP off, to fix a locally reproduced stall; it does not change the process DEP policy.
-- `0106`: approved by the maintainer for default use. It adopts a padded row layout that conforms to the D3D11 contract, to resolve an application compatibility problem located on a local machine. It does not depend on identifying games and is not enabled per game. This decision does not mean that Windows drivers uniformly use this alignment, and it does not widen the admission scope for other patches.
+- `0105`: on by default, without an opt-in. It only changes the host protection of memory DXMT allocates for its own Metal buffers, in processes running with DEP off, to fix a locally reproduced stall; it does not change the process DEP policy.
+- `0106`: on by default. It adopts a padded row layout that conforms to the D3D11 contract, to resolve an application compatibility problem located on a local machine. It does not depend on identifying games and is not enabled per game. This does not mean that Windows drivers uniformly use this alignment, and it does not widen the admission scope for other patches.
 
 ### What changes for the component
 
