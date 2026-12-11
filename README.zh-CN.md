@@ -9,7 +9,7 @@ Runeon DXMT 是 Runeon 所分发 DXMT 组件的公开源码维护仓库。它包
 ## 基线与当前版本
 
 - 上游基线：DXMT `main` 的 `0df8610`（`v0.80` 之后上游未再发布 release），固定于 [`base/dxmt-main-0df86108.json`](base/dxmt-main-0df86108.json)；`0.80-runeon.6` 使用 `main` 的 `3b25259`，固定于 [`base/dxmt-main-3b252590.json`](base/dxmt-main-3b252590.json)；`0.80-runeon.5` 使用 `v0.80`（`589adb7`），固定于 [`base/dxmt-0.80.json`](base/dxmt-0.80.json)
-- 当前正式源码：[`0.80-runeon.9`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.9)：上游 `main` 的 `0df8610` 与 6 个 Runeon 修改，分发给 App `>=1.16 (41)`。定义见 [`patchsets/0.80-runeon.9`](patchsets/0.80-runeon.9/manifest.json)
+- 当前正式源码：[`0.80-runeon.9`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.9)：上游 `main` 的 `0df8610` 与 6 个 Runeon 修改。定义见 [`patchsets/0.80-runeon.9`](patchsets/0.80-runeon.9/manifest.json)
 - 上游审查范围：至 `0df8610`；见 [MAINTENANCE.md](MAINTENANCE.md#review-records)
 
 ## 仓库结构
@@ -28,7 +28,7 @@ Runeon DXMT 是 Runeon 所分发 DXMT 组件的公开源码维护仓库。它包
 - 从不下载、镜像或分发 `D3DMetal.framework`、`libd3dshared.dylib` 与 GPTK 私有 overlay。
 - 能干净应用并不意味着上游 commit 会进入补丁集；每个 commit 都要先经过审查。
 - Runeon 修改从不按游戏名、Steam AppID 或可执行文件名匹配。
-- 每个进入 Production 的组件都有一个不可变的正式 Release，包含精确的补丁集 bundle、完整对应源码与 SHA-256 文件。候选版本保持为 Pre-release。tag 与 Release 资产从不移动、替换或删除。
+- 每个交付给用户的版本都有一个不可变的正式 Release，包含精确的补丁集 bundle、完整对应源码与 SHA-256 文件。候选版本保持为 Pre-release。tag 与 Release 资产从不移动、替换或删除。
 - 组件的打包、签名与分发由 Runeon 产品仓库负责。
 - 设置 `DXMT_ENABLE_NVEXT=1` 时，组件的 `nvngx` 把 DLSS 调用转换为 MetalFX。自 `0.80-runeon.9` 起，`DXMT_NVEXT_NGX_PATH` 指定 NGX 加载其核心的目录。Runeon 为分发的 `nvngx.dll` 附加自己的 Authenticode 签名，源码不因此改动。
 
@@ -48,9 +48,9 @@ scripts/integration-check.sh "$source_root"
 
 | 补丁集 | 状态 | 说明 |
 |---|---|---|
-| [`0.80-runeon.9`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.9) | 正式版，latest | 当前版本；分发给 App `>=1.16 (41)` |
-| [`0.80-runeon.8`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.8) | 正式版 | 分发给 App `1.16 (39)`–`1.16 (40)` |
-| [`0.80-runeon.6`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.6) | 正式版 | 分发给 App `1.13 (10)`–`1.16 (38)` |
+| [`0.80-runeon.9`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.9) | 正式版，latest | 当前版本 |
+| [`0.80-runeon.8`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.8) | 正式版 | 已由 `0.80-runeon.9` 取代 |
+| [`0.80-runeon.6`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.6) | 正式版 | 已由 `0.80-runeon.8` 取代 |
 | [`0.80-runeon.5`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.5) | 正式版 | 已被接替，保留；在本仓库建立前已构建并分发 |
 
 ## 文档

@@ -6,3 +6,8 @@ if grep -v '^#' "$1" | perl -CSD -ne '$found ||= /\p{Han}|\p{Hiragana}|\p{Kataka
   printf 'error: commit messages in this repository are written in English\n' >&2
   exit 1
 fi
+# Product internals (release channels, task numbers, App builds) stay out of this public history.
+if grep -v '^#' "$1" | grep -q -E '(^|[^[:alnum:]])(Dev|Production|T[0-9]{3,4})([^[:alnum:]]|$)|[0-9]+\.[0-9]+ \([0-9]+\)'; then
+  printf 'error: commit messages must not name release channels, internal task numbers or App builds\n' >&2
+  exit 1
+fi

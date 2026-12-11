@@ -9,7 +9,7 @@ Runeon DXMT は、Runeon が配布する DXMT コンポーネントの公開ソ�
 ## ベースラインと現在のリリース
 
 - アップストリームのベース：DXMT `main` の `0df8610`（`v0.80` 以降アップストリームのリリースなし）。[`base/dxmt-main-0df86108.json`](base/dxmt-main-0df86108.json) で固定。`0.80-runeon.6` は `main` の `3b25259` を使用し、[`base/dxmt-main-3b252590.json`](base/dxmt-main-3b252590.json) で固定。`0.80-runeon.5` は `v0.80`（`589adb7`）を使用し、[`base/dxmt-0.80.json`](base/dxmt-0.80.json) で固定
-- 現在の正式ソース：[`0.80-runeon.9`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.9)：アップストリーム `main` の `0df8610` と Runeon の変更 6 件。App `>=1.16 (41)` に配布。定義は [`patchsets/0.80-runeon.9`](patchsets/0.80-runeon.9/manifest.json)
+- 現在の正式ソース：[`0.80-runeon.9`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.9)：アップストリーム `main` の `0df8610` と Runeon の変更 6 件。定義は [`patchsets/0.80-runeon.9`](patchsets/0.80-runeon.9/manifest.json)
 - アップストリームのレビュー範囲：`0df8610` まで。[MAINTENANCE.md](MAINTENANCE.md#review-records) を参照
 
 ## リポジトリ構成
@@ -28,7 +28,7 @@ Runeon DXMT は、Runeon が配布する DXMT コンポーネントの公開ソ�
 - `D3DMetal.framework`、`libd3dshared.dylib`、GPTK の非公開オーバーレイは、ダウンロード、ミラー、配布のいずれも行いません。
 - きれいに適用できるだけではアップストリームのコミットをパッチセットに入れません。すべてのコミットを先にレビューします。
 - Runeon の変更は、ゲーム名、Steam AppID、実行ファイル名で照合することはありません。
-- Production に配布したすべてのコンポーネントには、正確なパッチセットのバンドル、完全な対応ソース、SHA-256 ファイルを含む不変の正式 Release を用意します。候補は Pre-release のままにします。タグと Release のアセットは移動、置換、削除しません。
+- ユーザーに提供したすべてのバージョンには、正確なパッチセットのバンドル、完全な対応ソース、SHA-256 ファイルを含む不変の正式 Release を用意します。候補は Pre-release のままにします。タグと Release のアセットは移動、置換、削除しません。
 - コンポーネントのパッケージ化、署名、配布は Runeon の製品リポジトリが行います。
 - `DXMT_ENABLE_NVEXT=1` のとき、コンポーネントの `nvngx` は DLSS の呼び出しを MetalFX に変換します。`0.80-runeon.9` からは、`DXMT_NVEXT_NGX_PATH` で NGX がコアを読み込むディレクトリを指定できます。Runeon は配布する `nvngx.dll` に独自の Authenticode 署名を付けます。そのためにソースを変更することはありません。
 
@@ -48,9 +48,9 @@ scripts/integration-check.sh "$source_root"
 
 | パッチセット | 状態 | 説明 |
 |---|---|---|
-| [`0.80-runeon.9`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.9) | 正式版、latest | 現行版。App `>=1.16 (41)` に配布 |
-| [`0.80-runeon.8`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.8) | 正式版 | App `1.16 (39)`–`1.16 (40)` に配布 |
-| [`0.80-runeon.6`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.6) | 正式版 | App `1.13 (10)`–`1.16 (38)` に配布 |
+| [`0.80-runeon.9`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.9) | 正式版、latest | 現行版 |
+| [`0.80-runeon.8`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.8) | 正式版 | `0.80-runeon.9` で置き換え済み |
+| [`0.80-runeon.6`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.6) | 正式版 | `0.80-runeon.8` で置き換え済み |
 | [`0.80-runeon.5`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.5) | 正式版 | 置き換え済み、保持。本リポジトリの作成前にビルド・配布済み |
 
 ## ドキュメント

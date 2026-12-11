@@ -9,7 +9,7 @@ Runeon DXMT is the public source-maintenance repository for the DXMT component t
 ## Baseline and current release
 
 - Upstream base: DXMT `main` at `0df8610` (no upstream release since `v0.80`), pinned in [`base/dxmt-main-0df86108.json`](base/dxmt-main-0df86108.json); `0.80-runeon.6` uses `main` at `3b25259`, pinned in [`base/dxmt-main-3b252590.json`](base/dxmt-main-3b252590.json); `0.80-runeon.5` uses `v0.80` (`589adb7`), pinned in [`base/dxmt-0.80.json`](base/dxmt-0.80.json)
-- Current stable source: [`0.80-runeon.9`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.9): upstream `main` `0df8610` and 6 Runeon changes, delivered to App `>=1.16 (41)`. Definition in [`patchsets/0.80-runeon.9`](patchsets/0.80-runeon.9/manifest.json)
+- Current stable source: [`0.80-runeon.9`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.9): upstream `main` `0df8610` and 6 Runeon changes. Definition in [`patchsets/0.80-runeon.9`](patchsets/0.80-runeon.9/manifest.json)
 - Upstream reviewed through: `0df8610`; see [MAINTENANCE.md](MAINTENANCE.md#review-records)
 
 ## Repository layout
@@ -28,7 +28,7 @@ Runeon DXMT is the public source-maintenance repository for the DXMT component t
 - `D3DMetal.framework`, `libd3dshared.dylib` and GPTK private overlays are never downloaded, mirrored or distributed.
 - A clean apply does not put an upstream commit into a patch set; every commit is reviewed first.
 - Runeon changes never match game names, Steam AppIDs or executable names.
-- Every component shipped to Production gets an immutable stable Release with the exact patch-set bundle, complete corresponding source and SHA-256 files. Candidates stay Pre-releases. Tags and Release assets are never moved, replaced or deleted.
+- Every version shipped to users gets an immutable stable Release with the exact patch-set bundle, complete corresponding source and SHA-256 files. Candidates stay Pre-releases. Tags and Release assets are never moved, replaced or deleted.
 - Packaging, signing and distribution of the component are done by the Runeon product repository.
 - With `DXMT_ENABLE_NVEXT=1`, the component's `nvngx` converts DLSS calls to MetalFX. From `0.80-runeon.9`, `DXMT_NVEXT_NGX_PATH` sets the directory NGX loads its core from. Runeon attaches its own Authenticode signature to the shipped `nvngx.dll`; its source is not changed for that.
 
@@ -48,9 +48,9 @@ Each Release carries the patch-set bundle, the complete corresponding source and
 
 | Patch set | State | Status |
 |---|---|---|
-| [`0.80-runeon.9`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.9) | stable, latest | Current; delivered to App `>=1.16 (41)` |
-| [`0.80-runeon.8`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.8) | stable | Delivered to App `1.16 (39)`–`1.16 (40)` |
-| [`0.80-runeon.6`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.6) | stable | Delivered to App `1.13 (10)`–`1.16 (38)` |
+| [`0.80-runeon.9`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.9) | stable, latest | Current |
+| [`0.80-runeon.8`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.8) | stable | Superseded by `0.80-runeon.9` |
+| [`0.80-runeon.6`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.6) | stable | Superseded by `0.80-runeon.8` |
 | [`0.80-runeon.5`](https://github.com/Codewave-Seki/runeon-dxmt/releases/tag/0.80-runeon.5) | stable | Superseded, retained; built and shipped before this repository existed |
 
 ## Documentation

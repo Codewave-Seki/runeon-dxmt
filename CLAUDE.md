@@ -16,7 +16,8 @@ This repository holds pinned DXMT source baselines plus ordered patch series, ma
 
 Write every commit, patch, manifest entry, Release note and document in English, for an outside reader:
 
-- Do not mention closed-source product internals: private repository paths, source files, internal task numbers or documents, release channels, accounts, services or credentials.
+- Do not mention closed-source product internals: release channels (such as Dev, Production or staging), runtime seed IDs or dates, App versions or build numbers, catalog, recipe or capability names, internal task numbers, private repository paths or source files, internal documents, accounts, services or credentials. Describe a change only by technical facts: what it changes, why (Windows, upstream or Metal behaviour) and how it was tested; "a launcher" or "the maintainer's tests" is enough.
+- Before committing, check the staged text: `git diff --cached -U0 | grep -n -w -E 'Dev|Production|staging|catalog|recipe|T[0-9]{3,4}'` and `git diff --cached -U0 | grep -n -E '[0-9]+\.[0-9]+ \([0-9]+\)'`. Fix every hit that is a product internal. The commit message hook rejects these terms in messages.
 - Do not include diagnostics, logs, user data or machine-specific paths such as home directories.
 - Never download, mirror or commit `D3DMetal.framework`, `libd3dshared.dylib`, GPTK overlays or other Apple private components.
 
@@ -90,7 +91,7 @@ These checks prove that the series applies and produces the recorded tree, nothi
 
 - A patch-set ID is immutable once tagged. The tag is an annotated tag named after the patch-set ID and points to the exact commit the component was built from.
 - A Release carries the patch-set bundle, the complete corresponding source and both `.sha256` files. Build bundles of a published patch set from its tag checkout; the bundle scripts refuse otherwise.
-- A Release stays a Pre-release until its component is in Production. Marking it stable or latest is a maintainer decision and changes only its state and notes; the tag, commit, asset names, sizes and digests never change.
+- A Release stays a Pre-release until the maintainer ships its component to users. Marking it stable or latest is a maintainer decision and changes only its state and notes; the tag, commit, asset names, sizes and digests never change.
 - After publishing, confirm that an anonymous download reproduces the SHA-256 files.
 - Record the Release in the README current line and release table, in one commit.
 
