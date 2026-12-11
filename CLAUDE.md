@@ -31,7 +31,7 @@ Write every commit, patch, manifest entry, Release note and document in English,
 | `patches/runeon/01NN-<slug>.patch` | Downstream changes |
 | `docs/upstream-reviews.md` | Upstream review records, English only |
 | `scripts/` | Bash tools; all load `scripts/common.sh` |
-| `.githooks/commit-msg` | Rejects commit messages that are not English |
+| `.githooks/commit-msg` | Rejects commit messages that are not English or that name product internals |
 
 Scripts use the newest patch set unless `RUNEON_DXMT_PATCHSET_DEFINITION=patchsets/<id>` selects another. CI runs the static check for every patch set and the integration check for the newest.
 
