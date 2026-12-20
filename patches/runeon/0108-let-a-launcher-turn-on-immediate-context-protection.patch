@@ -1,0 +1,184 @@
+From fcbfd002c107f5e6a8d91effa36a5709e26af5ad Mon Sep 17 00:00:00 2001
+From: Runeon Contributors <support@runeon.app>
+Date: Sun, 20 Dec 2026 23:00:00 +0900
+Subject: [PATCH] d3d11: let a launcher turn on immediate context protection
+ (Runeon)
+
+D3D11 requires a program that calls one immediate context from several
+threads to synchronise those calls itself, or to turn on multithread
+protection with ID3D11Multithread::SetMultithreadProtected(). Some
+programs do neither: a video decoding thread maps, unmaps and copies
+resources while the render thread draws, both on the immediate context
+of a device created without D3D11_CREATE_DEVICE_SINGLETHREADED. DXMT's
+device mutex is off by default, so the two threads interleave inside
+DXMT's command encoding and its state is corrupted; the program then
+crashes some time later in unrelated code. With the protection turned
+on for such a program, the same calls run without failure in the
+maintainer's tests.
+
+DXMT cannot tell such a program from one that synchronises correctly,
+and the lock has a cost, so this is opt-in. A launcher lists policies
+for one program image in the REG_MULTI_SZ value
+HKCU\Software\Runeon\AppPolicyPaths\Paths, entries
+"X:\dir\name.exe=Name1,Name2". When the entry for the process image
+(ImagePathName) lists D3D11ContextLock, each D3D11 device starts with
+multithread protection on, as if the program had called
+SetMultithreadProtected(TRUE); the program can still change it. The
+table is read once per process, as the other readers of that table
+read it: whole paths compared ignoring the case of ASCII letters only,
+malformed entries skipped, two entries for one image counting as an
+empty list. Without such an entry nothing changes. Nothing matches a
+program's name in DXMT.
+
+The log line naming the policy starts with
+runeon-dxmt-d3d11-context-lock-1, which is also kept in the built
+d3d11.dll so that a launcher can recognise this behaviour.
+---
+ src/d3d11/d3d11_device.cpp      |  2 +
+ src/d3d11/d3d11_multithread.cpp | 95 +++++++++++++++++++++++++++++++++
+ src/d3d11/d3d11_multithread.hpp |  3 ++
+ 3 files changed, 100 insertions(+)
+
+diff --git a/src/d3d11/d3d11_device.cpp b/src/d3d11/d3d11_device.cpp
+index 15118d9..55aad67 100644
+--- a/src/d3d11/d3d11_device.cpp
++++ b/src/d3d11/d3d11_device.cpp
+@@ -57,6 +57,8 @@ public:
+       depthstencil_states_(this),
+       device_(device),
+       d3dmt_(static_cast<ID3D11Device *>(this), mutex) {
++    if (d3d11_device_mutex::lock_requested())
++      mutex.set_protected(true);
+     commandlist_pool_ = InitializeCommandListPool(this);
+     pipeline_cache_ = InitializePipelineCache(this);
+     context_ = InitializeImmediateContext(this, device_.queue());
+diff --git a/src/d3d11/d3d11_multithread.cpp b/src/d3d11/d3d11_multithread.cpp
+index df83a94..51f6070 100644
+--- a/src/d3d11/d3d11_multithread.cpp
++++ b/src/d3d11/d3d11_multithread.cpp
+@@ -2,7 +2,12 @@
+ #include "thread.hpp"
+ #include "util_bit.hpp"
+ #include "util_likely.hpp"
++#include "log/log.hpp"
++#include "util_string.hpp"
+ #include <atomic>
++#include <vector>
++#include <windows.h>
++#include <winternl.h>
+ 
+ namespace dxmt {
+ 
+@@ -47,4 +52,94 @@ bool d3d11_device_mutex::set_protected(bool Protected) {
+ }
+ bool d3d11_device_mutex::get_protected() { return protected_; }
+ 
++// Opt-in: some programs call one immediate context from several threads at once
++// without turning on D3D11 multithread protection, and DXMT's command state does
++// not survive that. A launcher can turn the existing protection on for one program
++// image through the REG_MULTI_SZ HKCU\Software\Runeon\AppPolicyPaths\Paths,
++// whose entries are "X:\dir\name.exe=Name1,Name2". It is read the way the other
++// readers of that table read it: whole paths compared ignoring ASCII case only,
++// malformed entries skipped, two entries for one image count as an empty list.
++// Without an entry for this image that lists D3D11ContextLock nothing changes.
++
++// Kept in the built module, so a launcher can tell that this build reads the policy.
++static const char lock_marker[] __attribute__((used)) = "runeon-dxmt-d3d11-context-lock-1";
++
++static bool policy_equal(const WCHAR *a, const WCHAR *b, size_t len) {
++  for (size_t i = 0; i < len; i++) {
++    WCHAR x = a[i], y = b[i];
++    if (x >= 'a' && x <= 'z')
++      x -= 'a' - 'A';
++    if (y >= 'a' && y <= 'z')
++      y -= 'a' - 'A';
++    if (x != y)
++      return false;
++  }
++  return true;
++}
++
++static bool policy_listed(const WCHAR *data, size_t count, const WCHAR *image, size_t image_len,
++                          const WCHAR *value) {
++  size_t value_len = wcslen(value), matches = 0, end;
++  bool found = false;
++  if (!count || data[count - 1])
++    return false;
++  for (size_t i = 0; i < count && data[i]; i = end + 1) {
++    const WCHAR *entry = data + i;
++    size_t sep = 0;
++    bool bad = false;
++    for (end = i; data[end]; end++) {
++      if (data[end] == '/')
++        bad = true;
++      else if (data[end] == '=') {
++        if (sep)
++          bad = true;
++        sep = end - i;
++      }
++    }
++    if (bad || sep < 4 || !((entry[0] >= 'A' && entry[0] <= 'Z') || (entry[0] >= 'a' && entry[0] <= 'z')) ||
++        entry[1] != ':' || entry[2] != '\\' || entry[sep - 1] == '\\')
++      continue;
++    if (sep != image_len || !policy_equal(entry, image, sep))
++      continue;
++    if (matches++)
++      return false;
++    for (size_t j = sep + 1, k; j < end - i; j = k + 1) {
++      for (k = j; k < end - i && entry[k] != ','; k++)
++        ;
++      if (k - j == value_len && policy_equal(entry + j, value, value_len))
++        found = true;
++    }
++  }
++  return found;
++}
++
++static bool read_lock_policy() {
++  const UNICODE_STRING &image = NtCurrentTeb()->ProcessEnvironmentBlock->ProcessParameters->ImagePathName;
++  HKEY key;
++  DWORD type = 0, size = 0;
++  std::vector<WCHAR> data;
++  bool listed = false;
++  if (!image.Buffer ||
++      RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Runeon\\AppPolicyPaths", 0, KEY_QUERY_VALUE, &key))
++    return false;
++  // ponytail: a value that grows between the two queries reads as no entry; the
++  // launcher only replaces it while no program of the prefix runs.
++  if (!RegQueryValueExW(key, L"Paths", nullptr, &type, nullptr, &size) && type == REG_MULTI_SZ &&
++      !(size % sizeof(WCHAR)) && size <= 1024 * 1024) {
++    data.resize(size / sizeof(WCHAR) + 1);
++    if (!RegQueryValueExW(key, L"Paths", nullptr, &type, (BYTE *)data.data(), &size) && type == REG_MULTI_SZ)
++      listed = policy_listed(data.data(), size / sizeof(WCHAR), image.Buffer, image.Length / sizeof(WCHAR),
++                             L"D3D11ContextLock");
++  }
++  RegCloseKey(key);
++  if (listed)
++    Logger::info(str::format(lock_marker, ": immediate context lock enabled"));
++  return listed;
++}
++
++bool d3d11_device_mutex::lock_requested() {
++  static const bool requested = read_lock_policy();
++  return requested;
++}
++
+ }; // namespace dxmt
+\ No newline at end of file
+diff --git a/src/d3d11/d3d11_multithread.hpp b/src/d3d11/d3d11_multithread.hpp
+index d863fa4..03e0169 100644
+--- a/src/d3d11/d3d11_multithread.hpp
++++ b/src/d3d11/d3d11_multithread.hpp
+@@ -12,6 +12,9 @@ public:
+   bool set_protected(bool Protected);
+   bool get_protected();
+ 
++  // Whether the launcher asked for the immediate context lock on this image.
++  static bool lock_requested();
++
+ private:
+   bool protected_ = false;
+   std::atomic_uint32_t owner_ = 0;
+-- 
+2.54.0 (Apple Git-157)
+

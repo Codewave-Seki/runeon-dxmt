@@ -212,3 +212,46 @@ Admission notes:
 - The released `x86_64-windows/nvngx.dll` carries Runeon's Authenticode signature, certificate SHA-256 `c47062133e659af51e2226f781a5856478d5fe1212973b0f877bd4b33fe1aa5b`.
 - Game, on macOS 27.0.1 with runeon-wine `cx26.3-wine11.0-runeon.41` (maintainer's local tests, a local build and a released build): with `DXMT_ENABLE_NVEXT` and `DXMT_NVEXT_NGX_PATH` set by the launcher's route, a D3D11 title logged `runeon-dxmt-nvext-ngx-path-1` with that directory, loaded `_nvngx.dll` from it and offered DLSS. Without them the same title enabled no vendor extension and offered no DLSS. Every run exited normally.
 - Not verified: the separate registry probe for `0107`; a comparison against `0.80-runeon.8` on a second D3D11 title; running on macOS 26.
+
+<a id="base-main-f9bff574-20261220"></a>
+## BASE-MAIN-F9BFF574-20261220
+
+- Previous base: upstream `main` at `0df86108348bab2aaa5c4610a5eb63a9de9047ac` ([BASE-MAIN-0DF86108-20261117](#base-main-0df86108-20261117)).
+- New base: upstream `main` at `f9bff574266e135291e00099de2268738b1f72ce` (2026-12-14, `v0.80-441-gf9bff57`), with the same submodule commits as `0df86108`. Upstream has published no release since `v0.80`.
+- Upstream range: `0df86108..f9bff574`, 33 commits: 20 `fix`, 8 `feat`, 4 `refactor`, 1 `chore`. 28 are by Feifan He, 3 by Marc-Aurel Zent and 2 by Evan Tang.
+- Reviewed through: `f9bff574`.
+- First patch set: `0.80-runeon.10`.
+
+### Why a new base
+
+- As for the previous base, the maintainer takes every upstream commit up to the newest point and carries the downstream changes on top; nothing is cherry-picked. The commits were not reviewed one by one for defects in the previous base.
+
+### Downstream changes
+
+| Patch | Summary |
+|---|---|
+| `0102`–`0107` | Unchanged from `0.80-runeon.9`; each applies with `git am` and no conflict. Upstream `ca4f7fb` moves the bodies of `ResizeBuffers()`, `Present1()` and `CreateSwapChainForHwnd()` into non-hotpatchable helpers in the files `0104` and `0107` touch, but changes neither `SetRotation()` nor the NVEXT start-up path. |
+| `0108` | New, opt-in: a launcher can start D3D11 devices of one program image with multithread protection on. Its rationale is in the commit that added it. None of the 33 upstream commits changes `d3d11_multithread.cpp` or the default of the device mutex. |
+
+### What changes for the component
+
+| Path | Commits | Effect |
+|---|---|---|
+| `src/d3d12` | 19 | `d3d12.dll` only, which the component does not build (`enable_d3d12` is off): `ExecuteIndirect()` for geometry and tessellation pipelines, render encoder prepass, occlusion queries, `ID3D12Device5` stubs and fixes |
+| `src/airconv` | 8 | Tessellation payload packing, mesh workgroup count, hull control point phase guard, quad domain workload, texel buffer out-of-bounds writes, clip/cull declarations sharing a register row (`60a9acb`, DXBC), identity swizzle for invalid DXBC component selection (`4cab557`), `simd_ballot()` name. `AIRCONV_VERSION` goes from 26 to 32, so shader caches written by earlier patch sets are rebuilt once |
+| `src/d3d11` | 4 | `25ea28f` implements `IDXGIResource::GetUsage()`; `7ef898c` waits for the initial upload of a shared texture before returning it; `faa73e4` reports `D3D11_SHARED_RESOURCE_TIER_3`; `ca4f7fb` (also `dxgi`, `d3d12`) keeps hotpatchable methods from calling each other |
+| `src/dxgi`, `src/util` | 2 | `41cb137` signals the event passed to `RegisterVideoMemoryBudgetChangeNotificationEvent()`; `0060b56` adds a `SetEvent` stub for the native build |
+| `src/dxmt` | 2 | `25b8f19` clears 3D textures with one thread per slice in `dxmt_command.metal`; `44ae9a6` adds the occlusion query resolve kernel used by `d3d12` |
+| Build system | 1 | `src/d3d12/meson.build` gains a source file; nothing else in the build or the installed file set changes |
+
+### Left out
+
+- Commits after `f9bff574`.
+- `d3d12.dll`, the ARM64EC build and DXMT's native macOS build.
+
+### Verification
+
+- The series applies to `f9bff574` with `git am` and produces the recorded `resultTree`.
+- A complete `x86_64` and `i386` build follows `BUILDING.md` with Xcode 27.2 (Metal 32023.922), mingw-w64 GCC 15.2.0, Meson 1.11.1, LLVM 15.0.7, deployment target 26.0, and the Wine of runeon-wine `cx26.3-wine11.0-runeon.52`. Every `d3d11.dll` carries the Wine builtin mark and the `0108` marker, `winemetal.so` reports `minos 26.0`, and the Metal library in `d3d11.dll` targets `air64_v28-apple-macosx26.0.0`.
+- The table lookup of `0108`, compiled on the host, gives the same answer as the reference lookup of the table's other readers for matching, case-insensitive, empty, duplicate, malformed and missing entries.
+- Not verified yet: runtime behaviour of this patch set against `0.80-runeon.9`, with and without the `0108` policy; most of the 33 commits individually; running on macOS 26.
