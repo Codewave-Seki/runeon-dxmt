@@ -231,7 +231,7 @@ Admission notes:
 | Patch | Summary |
 |---|---|
 | `0102`–`0107` | Unchanged from `0.80-runeon.9`; each applies with `git am` and no conflict. Upstream `ca4f7fb` moves the bodies of `ResizeBuffers()`, `Present1()` and `CreateSwapChainForHwnd()` into non-hotpatchable helpers in the files `0104` and `0107` touch, but changes neither `SetRotation()` nor the NVEXT start-up path. |
-| `0108` | New, opt-in: a launcher can start D3D11 devices of one program image with multithread protection on. Its rationale is in the commit that added it. None of the 33 upstream commits changes `d3d11_multithread.cpp` or the default of the device mutex. |
+| `0108` | New, opt-in: a launcher can start D3D11 devices of one program image with multithread protection on. Its rationale is in the commit that added it. None of the 33 upstream commits changes `d3d11_multithread.cpp` or the default of the device mutex. Every program now gets an `ADVAPI32` import in `d3d11.dll` and one registry read at device creation, with the lock still off unless listed. |
 
 ### What changes for the component
 
