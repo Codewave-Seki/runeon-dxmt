@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "patchSetId": "0.80-runeon.10",
   "baseId": "dxmt-main-f9bff574",
-  "resultTree": "eff2106c1f49e858eb33c2a04b2e48fc9383949e",
+  "resultTree": "4c1ea08c3277441bfd1da6ce7831dadac4b8b916",
   "patches": [
     {
       "order": 1,
@@ -55,7 +55,7 @@
     {
       "order": 7,
       "path": "patches/runeon/0108-let-a-launcher-turn-on-immediate-context-protection.patch",
-      "sha256": "047d9f25ac2ee5f917048ce784000cc777fda4d40165be52645be2bc41e524f9",
+      "sha256": "d2e7ccdde136d8d8408314543a19e2779a7c14bc233489e49df42ac5fff94fe9",
       "kind": "runeon",
       "author": "Runeon Contributors <support@runeon.app>",
       "summary": "d3d11: let a launcher turn on immediate context protection (Runeon)"

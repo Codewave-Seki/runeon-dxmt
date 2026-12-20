@@ -253,5 +253,5 @@ Admission notes:
 
 - The series applies to `f9bff574` with `git am` and produces the recorded `resultTree`.
 - A complete `x86_64` and `i386` build follows `BUILDING.md` with Xcode 27.2 (Metal 32023.922), mingw-w64 GCC 15.2.0, Meson 1.11.1, LLVM 15.0.7, deployment target 26.0, and the Wine of runeon-wine `cx26.3-wine11.0-runeon.52`. Every `d3d11.dll` carries the Wine builtin mark and the `0108` marker, `winemetal.so` reports `minos 26.0`, and the Metal library in `d3d11.dll` targets `air64_v28-apple-macosx26.0.0`.
-- The table lookup of `0108`, compiled on the host, gives the same answer as the reference lookup of the table's other readers for matching, case-insensitive, empty, duplicate, malformed and missing entries.
+- The table lookup of `0108`, compiled on the host, gives the same answer as the reference lookup of the table's other readers for matching, case-insensitive, empty, duplicate, malformed and missing entries. With a fake registry on the host, its read finds the entry when the value grows between the size and the data query, as the reference read does.
 - Not verified yet: runtime behaviour of this patch set against `0.80-runeon.9`, with and without the `0108` policy; most of the 33 commits individually; running on macOS 26.

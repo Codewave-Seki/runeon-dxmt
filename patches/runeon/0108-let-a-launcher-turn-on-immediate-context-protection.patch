@@ -1,4 +1,4 @@
-From fcbfd002c107f5e6a8d91effa36a5709e26af5ad Mon Sep 17 00:00:00 2001
+From 6f783348813198573e922a828e110d59cb7475e2 Mon Sep 17 00:00:00 2001
 From: Runeon Contributors <support@runeon.app>
 Date: Sun, 20 Dec 2026 23:00:00 +0900
 Subject: [PATCH] d3d11: let a launcher turn on immediate context protection
@@ -27,7 +27,8 @@ SetMultithreadProtected(TRUE); the program can still change it. The
 table is read once per process, as the other readers of that table
 read it: whole paths compared ignoring the case of ASCII letters only,
 malformed entries skipped, two entries for one image counting as an
-empty list. Without such an entry nothing changes. Nothing matches a
+empty list, and read again if it grows between the size and the data
+query. Without such an entry nothing changes. Nothing matches a
 program's name in DXMT.
 
 The log line naming the policy starts with
@@ -35,9 +36,9 @@ runeon-dxmt-d3d11-context-lock-1, which is also kept in the built
 d3d11.dll so that a launcher can recognise this behaviour.
 ---
  src/d3d11/d3d11_device.cpp      |  2 +
- src/d3d11/d3d11_multithread.cpp | 95 +++++++++++++++++++++++++++++++++
- src/d3d11/d3d11_multithread.hpp |  3 ++
- 3 files changed, 100 insertions(+)
+ src/d3d11/d3d11_multithread.cpp | 98 +++++++++++++++++++++++++++++++++
+ src/d3d11/d3d11_multithread.hpp |  3 +
+ 3 files changed, 103 insertions(+)
 
 diff --git a/src/d3d11/d3d11_device.cpp b/src/d3d11/d3d11_device.cpp
 index 15118d9..55aad67 100644
@@ -53,7 +54,7 @@ index 15118d9..55aad67 100644
      pipeline_cache_ = InitializePipelineCache(this);
      context_ = InitializeImmediateContext(this, device_.queue());
 diff --git a/src/d3d11/d3d11_multithread.cpp b/src/d3d11/d3d11_multithread.cpp
-index df83a94..51f6070 100644
+index df83a94..6bad035 100644
 --- a/src/d3d11/d3d11_multithread.cpp
 +++ b/src/d3d11/d3d11_multithread.cpp
 @@ -2,7 +2,12 @@
@@ -69,7 +70,7 @@ index df83a94..51f6070 100644
  
  namespace dxmt {
  
-@@ -47,4 +52,94 @@ bool d3d11_device_mutex::set_protected(bool Protected) {
+@@ -47,4 +52,97 @@ bool d3d11_device_mutex::set_protected(bool Protected) {
  }
  bool d3d11_device_mutex::get_protected() { return protected_; }
  
@@ -139,19 +140,22 @@ index df83a94..51f6070 100644
 +  HKEY key;
 +  DWORD type = 0, size = 0;
 +  std::vector<WCHAR> data;
++  LONG status;
 +  bool listed = false;
 +  if (!image.Buffer ||
 +      RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Runeon\\AppPolicyPaths", 0, KEY_QUERY_VALUE, &key))
 +    return false;
-+  // ponytail: a value that grows between the two queries reads as no entry; the
-+  // launcher only replaces it while no program of the prefix runs.
-+  if (!RegQueryValueExW(key, L"Paths", nullptr, &type, nullptr, &size) && type == REG_MULTI_SZ &&
-+      !(size % sizeof(WCHAR)) && size <= 1024 * 1024) {
++  for (;;) {
++    status = RegQueryValueExW(key, L"Paths", nullptr, &type, data.empty() ? nullptr : (BYTE *)data.data(), &size);
++    if ((status && status != ERROR_MORE_DATA) || type != REG_MULTI_SZ || size > 1024 * 1024 ||
++        (!status && !data.empty()))
++      break;
++    // First the size, then the data; again if the value grew in between.
 +    data.resize(size / sizeof(WCHAR) + 1);
-+    if (!RegQueryValueExW(key, L"Paths", nullptr, &type, (BYTE *)data.data(), &size) && type == REG_MULTI_SZ)
-+      listed = policy_listed(data.data(), size / sizeof(WCHAR), image.Buffer, image.Length / sizeof(WCHAR),
-+                             L"D3D11ContextLock");
 +  }
++  if (!status && !data.empty() && type == REG_MULTI_SZ && !(size % sizeof(WCHAR)) && size <= 1024 * 1024)
++    listed = policy_listed(data.data(), size / sizeof(WCHAR), image.Buffer, image.Length / sizeof(WCHAR),
++                           L"D3D11ContextLock");
 +  RegCloseKey(key);
 +  if (listed)
 +    Logger::info(str::format(lock_marker, ": immediate context lock enabled"));
