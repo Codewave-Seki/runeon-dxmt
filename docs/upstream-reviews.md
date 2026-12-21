@@ -217,10 +217,10 @@ Admission notes:
 ## BASE-MAIN-F9BFF574-20261220
 
 - Previous base: upstream `main` at `0df86108348bab2aaa5c4610a5eb63a9de9047ac` ([BASE-MAIN-0DF86108-20261117](#base-main-0df86108-20261117)).
-- New base: upstream `main` at `f9bff574266e135291e00099de2268738b1f72ce` (2026-12-14, `v0.80-441-gf9bff57`), with the same submodule commits as `0df86108`. Upstream has published no release since `v0.80`.
+- New base: upstream `main` at `f9bff574266e135291e00099de2268738b1f72ce` (2026-12-14, `v0.81-2-gf9bff57`), with the same submodule commits as `0df86108`. Upstream released `v0.81` (`ca4f7fb`) on 2026-12-08; `f9bff574` is two commits after it, so the patch-set ID moves to `0.81`.
 - Upstream range: `0df86108..f9bff574`, 33 commits: 20 `fix`, 8 `feat`, 4 `refactor`, 1 `chore`. 28 are by Feifan He, 3 by Marc-Aurel Zent and 2 by Evan Tang.
 - Reviewed through: `f9bff574`.
-- First patch set: `0.80-runeon.10`.
+- First patch set: `0.81-runeon.10`.
 
 ### Why a new base
 
