@@ -71,6 +71,27 @@ The Wine install must provide `bin/winebuild` and `lib/wine/<arch>-windows/` wit
 
 `../install` then holds the component: `x86_64-windows/` (`d3d10core`, `d3d11`, `dxgi`, `nvapi64`, `nvngx`, `winemetal`), `i386-windows/` (`d3d10core`, `d3d11`, `dxgi`, `winemetal`) and `x86_64-unix/winemetal.so`. The default `wine_builtin_dll=true` marks every DLL as a Wine builtin DLL; leave out the `.a` import libraries. `d3d12.dll` is not built (`enable_d3d12` is off).
 
+### For an ARM64 Wine
+
+An ARM64 Wine with ARM64EC support loads ARM64X builds of the 64-bit DLLs, in ARM64 and in x64 programs, and an arm64 `winemetal.so`. The source is the same. Three things differ:
+
+- LLVM is built for `arm64`: `CMAKE_OSX_ARCHITECTURES=arm64` and `LLVM_HOST_TRIPLE=arm64-apple-darwin`.
+- The 64-bit build uses DXMT's `build-arm64ec.txt` and [llvm-mingw](https://github.com/mstorsjo/llvm-mingw). Put its `bin` at the end of `PATH`, so that its `clang` does not replace Apple's for the native code. The 32-bit build is the one above.
+- The Wine must be an ARM64 one with ARM64EC import libraries: a build tree given as `-Dwine_build_path`, or an install given as `-Dwine_install_path`.
+
+```bash
+export PATH="$PATH:<llvm-mingw>/bin"
+meson setup ../buildarm64ec --cross-file build-arm64ec.txt --buildtype release --prefix "$PWD/../install" --strip \
+  -Denable_nvapi=true -Denable_nvngx=true \
+  -Dnative_llvm_path=<arm64 LLVM install> -Dwine_build_path=<Wine build tree> \
+  "-Dc_link_args=['-marm64x','-lmingwex']" "-Dcpp_link_args=['-marm64x','-lmingwex']"
+meson compile -C ../buildarm64ec && meson install -C ../buildarm64ec
+```
+
+The link arguments repeat the cross file's `-marm64x` and put `libmingwex` before Wine's `libwinecrt0`. Both define `__icall_helper_arm64ec`; recent llvm-mingw releases otherwise stop with a duplicate symbol (seen with 20261020).
+
+`../install` then holds `aarch64-windows/`, `i386-windows/` and `aarch64-unix/winemetal.so`. `llvm-readobj --file-headers` reports each DLL of `aarch64-windows/` as `COFF-ARM64X`.
+
 ## Release bundles
 
 From the tag checkout of a published patch set, after `apply-series.sh`:
